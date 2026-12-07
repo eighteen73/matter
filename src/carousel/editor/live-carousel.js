@@ -320,7 +320,11 @@ function Part({ part, carousel, thumbnails }) {
 					className={`wp-block-matter-carousel__${part}`}
 					style={
 						part === 'progress'
-							? { '--carousel-progress': progress }
+							? {
+									'--carousel-progress': progress,
+									'--carousel-index': carousel.selected,
+									'--carousel-count': carousel.snaps,
+								}
 							: undefined
 					}
 				>

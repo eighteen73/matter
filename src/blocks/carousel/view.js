@@ -7,7 +7,9 @@
  * from the block's variant.
  *
  * State for theme CSS, on the carousel: `--carousel-progress` (0–1, as it
- * scrolls), `--carousel-autoplay` (each slide's duration), and the classes
+ * scrolls), `--carousel-index` and `--carousel-count` (the current scroll
+ * position, from 0, and how many there are, e.g. for a progress bar that
+ * steps), `--carousel-autoplay` (each slide's duration), and the classes
  * `is-playing`, `is-start`, `is-end`, `is-scrollable` and `is-timing` (while
  * an autoplay countdown runs). Slides get `is-selected` and `is-in-view`;
  * dots and thumbnails get `aria-current`, and dots `data-distance` (from the
@@ -346,6 +348,11 @@ store('matter/carousel', {
 				ref.classList.toggle('is-end', !context.canNext);
 				ref.classList.toggle('is-scrollable', context.isScrollable);
 				ref.classList.toggle('is-playing', context.isPlaying);
+				ref.style.setProperty(
+					'--carousel-index',
+					String(embla.selectedScrollSnap())
+				);
+				ref.style.setProperty('--carousel-count', String(snaps));
 				updateUi(embla, ref, context);
 			});
 
