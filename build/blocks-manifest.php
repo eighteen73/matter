@@ -227,7 +227,10 @@ return array(
 			'multiple' => false,
 			'reusable' => false,
 			'lock' => false,
-			'renaming' => false
+			'renaming' => false,
+			'matter' => array(
+				'scheme' => true
+			)
 		),
 		'textdomain' => 'matter',
 		'editorScript' => 'file:./index.js',

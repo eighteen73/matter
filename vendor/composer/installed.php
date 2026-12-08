@@ -3,7 +3,7 @@
         'name' => 'eighteen73/matter',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'a1bfe4606534c1538e5b75c604fc26bc03fe0813',
+        'reference' => 'c168cb2dec94c1e1a8da0e1a1488b331a382ef00',
         'type' => 'wordpress-muplugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'eighteen73/matter' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'a1bfe4606534c1538e5b75c604fc26bc03fe0813',
+            'reference' => 'c168cb2dec94c1e1a8da0e1a1488b331a382ef00',
             'type' => 'wordpress-muplugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
