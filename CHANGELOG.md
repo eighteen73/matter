@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+### Added
+
+- **`--carousel-index` and `--carousel-count`:** a carousel sets the selected snap (from 0) and the number of snaps on itself, beside `--carousel-progress`, in the editor too. So a progress bar can step by slide (`scaleX(calc((var(--carousel-index) + 1) / var(--carousel-count)))`) rather than follow the scroll.
+- **A scheme for the archive list:** `matter/archive-loop` supports `matter.scheme`, like Matter's other sections.
+
+### Changed
+
+- **"Add slide" and "Add {item}" add a blank copy:** a new slide or item copies the one being edited (the one the selection is in) and goes after it, or copies the last one and goes at the end. It keeps the copy's settings (block style, scheme, heading level, placeholders) and the blocks inside it, but not its content (attributes with `"role": "content"` or `"local"`), anchor, IDs or metadata; a list or row of buttons keeps one empty item. A new card is like the cards beside it, not a bare default one. A custom block's content attributes need `"role": "content"` for it to start empty (see "Adding items" in the README). From the carousel block's own toolbar, with no slide selected, the copy of the last slide goes at the end as before.
+
 ## 1.3.0
 
 ### Added

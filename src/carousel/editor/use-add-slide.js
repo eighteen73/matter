@@ -3,14 +3,21 @@
  */
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import { createBlock } from '@wordpress/blocks';
-import { useDispatch, useSelect } from '@wordpress/data';
+import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
 
 /**
- * Add a slide to a carousel: a new, empty block like the last slide (e.g.
- * another card).
+ * Internal dependencies
+ */
+import { blankCopy, nextItem } from '../../editor/blank-copy';
+
+/**
+ * Add a slide to a carousel: a blank copy of the slide being edited, after
+ * it, or of the last slide, at the end (e.g. another card, in the same style
+ * and scheme); an image if there are none.
  *
  * @param {string} clientId Carousel client ID.
- * @return {Object} `lastSlide` (block), `slideCount` and `addSlide()`.
+ * @return {Object} `lastSlide` (block), `slideCount` and `addSlide( from )`
+ *                  (`from`: the slide the selection is in, if any).
  */
 export function useAddSlide(clientId) {
 	const { lastSlide, slideCount } = useSelect(
@@ -24,14 +31,19 @@ export function useAddSlide(clientId) {
 		},
 		[clientId]
 	);
+	const registry = useRegistry();
 	const { insertBlock } = useDispatch(blockEditorStore);
 
-	const addSlide = () =>
+	const addSlide = (from) => {
+		const slides = registry.select(blockEditorStore).getBlocks(clientId);
+		const { source, index } = nextItem(slides, undefined, from);
+
 		insertBlock(
-			createBlock(lastSlide?.name ?? 'core/image'),
-			slideCount,
+			source ? blankCopy(source) : createBlock('core/image'),
+			index,
 			clientId
 		);
+	};
 
 	return { lastSlide, slideCount, addSlide };
 }
