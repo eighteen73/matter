@@ -4,7 +4,7 @@
  * Plugin URI:        https://eighteen73.co.uk
  * Update URI:        https://eighteen73.co.uk
  * Description:       Blocks, sections, menus and site settings for eighteen73 WordPress builds.
- * Version:           1.3.0
+ * Version:           1.4.0
  * Requires at least: 7.1
  * Requires PHP:      8.3
  * Requires Plugins:

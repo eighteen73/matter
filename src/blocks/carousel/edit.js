@@ -166,7 +166,7 @@ export default function Edit({ attributes, setAttributes, clientId }) {
 			{!isImages && (
 				<BlockControls group="block">
 					<ToolbarGroup>
-						<ToolbarButton onClick={addSlide}>
+						<ToolbarButton onClick={() => addSlide()}>
 							{__('Add slide', 'matter')}
 						</ToolbarButton>
 					</ToolbarGroup>

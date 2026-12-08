@@ -3,6 +3,10 @@
  * stays to hand while editing an item: "Add tab", "Add item", "Add card", and
  * a gallery's or carousel's own "Edit images" / "Add slide".
  *
+ * The new item is a blank copy (editor/blank-copy.js) of the item being
+ * edited, and goes after it; from the list (or a section) itself, of the last
+ * item, at the end.
+ *
  * The list is the nearest block above the selection (or the selection itself)
  * that holds one kind of item: it allows a single block type, or adds one
  * directly (its `defaultBlock` with `directInsert`: filters, which allow
@@ -22,7 +26,7 @@ import {
 import { ToolbarButton, ToolbarGroup } from '@wordpress/components';
 import { createBlock, getBlockType } from '@wordpress/blocks';
 import { createHigherOrderComponent } from '@wordpress/compose';
-import { useDispatch, useSelect } from '@wordpress/data';
+import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
 import { addFilter } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
 
@@ -31,6 +35,7 @@ import { __, sprintf } from '@wordpress/i18n';
  */
 import { queryBlocks } from '../../query-display/templates';
 import { useAddSlide } from '../../carousel/editor/use-add-slide';
+import { blankCopy, nextItem } from '../blank-copy';
 import {
 	GalleryMediaUpload,
 	useGalleryMedia,
@@ -49,8 +54,10 @@ const LABELS = {
  *
  * @param {Function} select   Registry select.
  * @param {string}   clientId Selected block.
- * @return {Object|null} `{ id, name, item }`: the list and, for a list of one
- *                       kind of item, that item's block name.
+ * @return {Object|null} `{ id, name, item, from }`: the list; for a list of
+ *                       one kind of item, that item's block name; and the
+ *                       list's child the selection is in (none if the list,
+ *                       or a section, is selected).
  */
 export function findList(select, clientId) {
 	const {
@@ -83,18 +90,21 @@ export function findList(select, clientId) {
 			: null;
 	};
 
-	for (const id of [clientId, ...getBlockParents(clientId, true)]) {
+	const chain = [clientId, ...getBlockParents(clientId, true)];
+
+	for (const [index, id] of chain.entries()) {
 		const name = getBlockName(id) ?? '';
+		const from = index ? chain[index - 1] : undefined;
 
 		if (PARENTS.includes(name)) {
 			// Selected itself: its edit shows the button.
-			return id === clientId ? null : { id, name };
+			return id === clientId ? null : { id, name, from };
 		}
 
 		const list = asList(id);
 
 		if (list) {
-			return list;
+			return { ...list, from };
 		}
 
 		// A selected section whose one list is a slot (Cards: its items).
@@ -119,13 +129,11 @@ export function findList(select, clientId) {
  * @param {Object} props
  * @param {string} props.listId List client ID.
  * @param {string} props.item   Item block name.
+ * @param {string} [props.from] The item the selection is in.
  * @return {Element} Toolbar controls.
  */
-function AddItem({ listId, item }) {
-	const count = useSelect(
-		(select) => select(blockEditorStore).getBlockCount(listId),
-		[listId]
-	);
+function AddItem({ listId, item, from }) {
+	const registry = useRegistry();
 	const { insertBlock } = useDispatch(blockEditorStore);
 	const title = getBlockType(item)?.title ?? '';
 	const name = title.charAt(0).toLowerCase() + title.slice(1);
@@ -141,9 +149,19 @@ function AddItem({ listId, item }) {
 		<BlockControls group="other">
 			<ToolbarGroup className="matter-parent-toolbar">
 				<ToolbarButton
-					onClick={() =>
-						insertBlock(createBlock(item), count, listId)
-					}
+					onClick={() => {
+						const { source, index } = nextItem(
+							registry.select(blockEditorStore).getBlocks(listId),
+							item,
+							from
+						);
+
+						insertBlock(
+							source ? blankCopy(source) : createBlock(item),
+							index,
+							listId
+						);
+					}}
 				>
 					{label}
 				</ToolbarButton>
@@ -156,9 +174,10 @@ function AddItem({ listId, item }) {
  * @param {Object} props
  * @param {string} props.parentId   Gallery or carousel client ID.
  * @param {string} props.parentName Its block name.
+ * @param {string} [props.from]     The slide the selection is in.
  * @return {Element|null} Toolbar controls.
  */
-function ParentToolbar({ parentId, parentName }) {
+function ParentToolbar({ parentId, parentName, from }) {
 	const media = useGalleryMedia(parentId);
 	const { lastSlide, addSlide } = useAddSlide(parentId);
 
@@ -183,7 +202,7 @@ function ParentToolbar({ parentId, parentName }) {
 						)}
 					/>
 				) : (
-					<ToolbarButton onClick={addSlide}>
+					<ToolbarButton onClick={() => addSlide(from)}>
 						{__('Add slide', 'matter')}
 					</ToolbarButton>
 				)}
@@ -200,9 +219,13 @@ function SelectedChild({ clientId }) {
 	}
 
 	return list.item ? (
-		<AddItem listId={list.id} item={list.item} />
+		<AddItem listId={list.id} item={list.item} from={list.from} />
 	) : (
-		<ParentToolbar parentId={list.id} parentName={list.name} />
+		<ParentToolbar
+			parentId={list.id}
+			parentName={list.name}
+			from={list.from}
+		/>
 	);
 }
 
