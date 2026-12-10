@@ -1593,6 +1593,41 @@ test.describe('collections: galleries, vertical tabs and posts displays', () => 
 		await expect(opener).toBeFocused();
 	});
 
+	test('an overlay caption lies over the image in the lightbox, as in the gallery', async ({
+		page,
+	}) => {
+		await page.goto(collectionsPage.link);
+		await expect(page.locator('#captioned-photos')).toHaveClass(
+			/is-enhanced/
+		);
+
+		// From the keyboard: the 1px test image's caption covers its button.
+		await page
+			.locator('#captioned-photos')
+			.getByRole('button', { name: /Enlarge image/ })
+			.focus();
+		await page.keyboard.press('Enter');
+
+		const lightbox = page.locator('#captioned-photos dialog');
+		const figure = lightbox.locator('.wp-block-matter-gallery__figure');
+		const caption = figure.locator('figcaption');
+
+		await expect(caption).toHaveText('Hard wax oil');
+		// The figure scales up as it opens: measure once it has.
+		await expect(figure).toHaveCSS('scale', '1');
+
+		const imageBox = await figure.locator('img').boundingBox();
+		const captionBox = await caption.boundingBox();
+
+		// At the image's foot and start edge (the default overlay's insets
+		// are 0), not the screen's.
+		expect(captionBox.x).toBeCloseTo(imageBox.x, 0);
+		expect(captionBox.y + captionBox.height).toBeCloseTo(
+			imageBox.y + imageBox.height,
+			0
+		);
+	});
+
 	test('the lightbox status is empty while closed, reads "Image 1 of 3" once open, and is empty again after closing', async ({
 		page,
 	}) => {
