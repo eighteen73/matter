@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1
+
+### Fixed
+
+- **Gallery overlay captions in the lightbox:** a gallery with captions over its images showed the lightbox's caption at the foot of the screen, as the gallery's overlay rule reached the lightbox's full-screen figure. It now lies over the image, as in the gallery: the gallery's `.has-captions-overlay figcaption` rule, and a theme's insets and look on it, place it on the image the lightbox shows. Captions below the image (the other styles) are unchanged.
+
 ## 1.4.0
 
 ### Added
