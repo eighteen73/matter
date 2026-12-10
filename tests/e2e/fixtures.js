@@ -217,6 +217,7 @@ const collections = (postIds) =>
 	[
 		`<!-- wp:matter/gallery {"lightbox":true,"limit":2,"label":"Photos","anchor":"photos"} -->${images(['Photo one', 'Photo two', 'Photo three'])}<!-- /wp:matter/gallery -->`,
 		`<!-- wp:matter/gallery {"lightbox":false,"limit":1,"label":"More photos","anchor":"more-photos"} -->${images(['Shown photo', 'Hidden photo'])}<!-- /wp:matter/gallery -->`,
+		`<!-- wp:matter/gallery {"captions":"overlay","label":"Captioned photos","anchor":"captioned-photos"} --><!-- wp:image --><figure class="wp-block-image"><img src="${IMAGE}" alt="Captioned photo"/><figcaption class="wp-element-caption">Hard wax oil</figcaption></figure><!-- /wp:image --><!-- /wp:matter/gallery -->`,
 		`<!-- wp:matter/gallery {"layout":"carousel","label":"Gallery carousel","anchor":"gallery-carousel"} -->${images(['Slide photo one', 'Slide photo two', 'Slide photo three'])}<!-- /wp:matter/gallery -->`,
 		'<!-- wp:matter/tabs {"anchor":"steps","label":"Steps","orientation":"vertical"} --><!-- wp:matter/tab {"label":"Plan"} --><!-- wp:paragraph --><p>Plan it</p><!-- /wp:paragraph --><!-- /wp:matter/tab --><!-- wp:matter/tab {"label":"Build"} --><!-- wp:paragraph --><p>Build it</p><!-- /wp:paragraph --><!-- /wp:matter/tab --><!-- /wp:matter/tabs -->',
 		postsDisplay(

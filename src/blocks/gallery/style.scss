@@ -117,6 +117,31 @@ html.has-overlay-open.has-scroll-gutter {
 	display: none;
 }
 
+// Overlay captions in the lightbox lie over the image, as in the gallery.
+// The figure is one grid cell the size of the image (sized from the figure
+// with container units, as percentages of an auto-sized cell would be
+// circular), and an absolutely positioned grid item takes its cell as its
+// containing block: so the gallery's overlay rule, and a theme's insets on
+// it, place the caption on the image, not at the screen's edge. (After the
+// figure's rules, at the same specificity.)
+:where(.wp-block-matter-gallery.has-captions-overlay) .wp-block-matter-gallery__figure {
+	container-type: size;
+	display: grid;
+	grid-template: "image" auto / auto;
+	place-content: center;
+	position: relative;
+}
+
+:where(.wp-block-matter-gallery.has-captions-overlay) .wp-block-matter-gallery__figure img {
+	grid-area: image;
+	max-height: 100cqh;
+	max-width: 100cqw;
+}
+
+:where(.wp-block-matter-gallery.has-captions-overlay) .wp-block-matter-gallery__figure figcaption {
+	grid-area: image;
+}
+
 // Default skin.
 :where(.wp-block-matter-gallery:not(.is-carousel) .wp-block-matter-gallery__items) {
 	display: grid;
@@ -250,7 +275,8 @@ html.has-overlay-open.has-scroll-gutter {
 	scale: 0.95;
 }
 
-:where(.wp-block-matter-gallery__figure figcaption) {
+// Below the image (overlay captions keep the gallery's look).
+:where(.wp-block-matter-gallery:not(.has-captions-overlay) .wp-block-matter-gallery__figure figcaption) {
 	max-width: 60ch;
 	text-align: center;
 }
